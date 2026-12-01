@@ -114,6 +114,30 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /me:
+    get:
+      summary: Read the authenticated subject and tenant context
+      security:
+        - oauth2: [platform.read]
+      responses:
+        '200':
+          description: Authenticated identity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [subject, tenant_id]
+                properties:
+                  subject:
+                    type: string
+                  tenant_id:
+                    type: string
+        '401':
+          description: Missing or invalid access token
+        '403':
+          description: Required scope is missing
+        '503':
+          description: OIDC authentication is not configured or signing keys are unavailable
   /ingestions:
     post:
       summary: Start ingestion

@@ -79,6 +79,10 @@ plan into ordered, verifiable work.
 - [ ] Establish container build, infrastructure-as-code, database migration, and deployment
   pipelines.
 - [ ] Implement authentication and tenant context propagation for MVP roles and service identities.
+  - [x] Validate configured OIDC JWT signatures, issuer, audience, required claims, and
+    `platform.read` scope for the identity endpoint.
+  - [ ] Verify the configured tenant claim with the selected identity provider and add service
+    identity support.
 - [ ] Enforce deny-by-default authorization and tenant-scoped metadata, storage, compute, secrets,
   and quotas.
 - [ ] Create the metadata model for tenants, workspaces, sources, ingestion runs, source objects,

@@ -3,6 +3,13 @@
 ## Identity
 
 - OIDC/OAuth2 for API access
+- Validate access-token signature against the configured issuer JWKS and require configured issuer
+  and audience matches.
+- Restrict accepted JWT signing algorithm to RS256; reject tokens missing expiry, issue time,
+  subject, or tenant identity.
+- Resolve tenant identity from a configurable token claim (`tenant_id` by default); never accept
+  tenant identity from an untrusted request parameter.
+- Require the relevant OAuth scope for protected operations; reject missing/insufficient scopes.
 - Enterprise SSO/SAML
 - MFA enforced by the identity provider
 - Scoped service identities and short-lived credentials
