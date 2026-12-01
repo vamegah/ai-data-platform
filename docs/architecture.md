@@ -51,6 +51,14 @@ Data plane: connector -> immutable raw -> extract -> profile -> map -> transform
 5. Record checksum, MIME, encoding, size and source metadata.
 6. Launch parsing and profiling stages.
 
+The upload intake component stages bytes with a configured size limit, verifies the declared size,
+computes SHA-256, and scans before storage. Clean content is sent only to the raw-object store;
+infected content is sent only to the quarantine interface. The size limit and storage implementation
+must be supplied by deployment configuration. Storage adapters must enforce write-once raw keys
+and isolate quarantine objects from ordinary ingestion and publication roles. The HTTP upload route
+and concrete storage adapter remain pending. The staging spool can roll to local disk; deployments
+must provide access-restricted encrypted ephemeral storage before exposing upload intake.
+
 ### Transformation
 
 1. Materialize a canonical intermediate representation.

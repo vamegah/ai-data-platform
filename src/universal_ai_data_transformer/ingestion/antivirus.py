@@ -24,6 +24,8 @@ class ScannerProtocolError(RuntimeError):
 
 @runtime_checkable
 class MalwareScanner(Protocol):
+    """A clean verdict requires consuming the complete input stream."""
+
     def scan(self, stream: BinaryIO) -> ScanStatus: ...
 
 
