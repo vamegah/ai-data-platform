@@ -1,4 +1,5 @@
 import asyncio
+import json
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
@@ -8,8 +9,10 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.rsa import RSAPrivateKey, RSAPublicKey
+from fastapi.exceptions import RequestValidationError
+from starlette.requests import Request
 
-from universal_ai_data_transformer.api.app import app
+from universal_ai_data_transformer.api.app import app, handle_validation_exception
 from universal_ai_data_transformer.api.security import (
     OIDCSettings,
     _jwks_client,
@@ -111,6 +114,51 @@ def test_current_user_rejects_missing_bearer_token() -> None:
 
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
+    assert response.headers["content-type"] == "application/problem+json"
+    body = response.json()
+    assert body["status"] == 401
+    assert body["request_id"] == response.headers["x-request-id"]
+    assert body["instance"] == "/v1/me"
+
+
+def test_validation_error_uses_problem_details_without_echoing_input() -> None:
+    request = Request(
+        {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "https",
+            "path": "/v1/sources",
+            "raw_path": b"/v1/sources",
+            "query_string": b"",
+            "root_path": "",
+            "headers": [],
+            "client": ("test", 1234),
+            "server": ("test", 443),
+        }
+    )
+    request.state.request_id = "request-123"
+    error = RequestValidationError(
+        [
+            {
+                "type": "missing",
+                "loc": ("body", "type"),
+                "msg": "Field required",
+                "input": "sensitive-value",
+            }
+        ]
+    )
+
+    response = asyncio.run(handle_validation_exception(request, error))
+    body = json.loads(response.body)
+
+    assert response.status_code == 422
+    assert response.media_type == "application/problem+json"
+    assert body["type"] == "about:blank"
+    assert body["request_id"] == "request-123"
+    assert body["errors"] == [{"location": ["body", "type"], "code": "missing"}]
+    assert "sensitive-value" not in response.body.decode()
 
 
 def test_current_user_rejects_wrong_audience(

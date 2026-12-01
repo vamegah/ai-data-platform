@@ -52,6 +52,20 @@ components:
           type: string
         instance:
           type: string
+        request_id:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [location, code]
+            properties:
+              location:
+                type: array
+                items:
+                  type: string
+              code:
+                type: string
     Source:
       type: object
       required: [id, type, configuration_version]
@@ -134,10 +148,28 @@ paths:
                     type: string
         '401':
           description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '403':
           description: Required scope is missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '503':
           description: OIDC authentication is not configured or signing keys are unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Request validation failed
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /ingestions:
     post:
       summary: Start ingestion

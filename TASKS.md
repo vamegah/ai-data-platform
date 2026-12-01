@@ -94,6 +94,9 @@ plan into ordered, verifiable work.
 - [ ] Integrate durable orchestration with retries, checkpoints, cancellation, quarantine, and
   idempotency.
 - [ ] Establish trace IDs, request IDs, structured logs, metrics, and error conventions.
+  - [x] Add per-request correlation IDs and RFC 9457 problem details for HTTP and validation
+    errors.
+  - [ ] Add structured logs and metrics correlated to request IDs.
 
 ### Source ingestion
 
