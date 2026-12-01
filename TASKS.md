@@ -114,7 +114,10 @@ plan into ordered, verifiable work.
 - [ ] Record checksum, MIME type, encoding, size, source metadata, timestamps, and immutable URI.
 - [ ] Add malware scanning before immutable storage.
   - [x] Add a bounded ClamAV INSTREAM adapter that exposes clean/infected verdicts and fails closed.
-  - [ ] Integrate scanning into upload intake and quarantine infected content.
+  - [x] Add a storage-agnostic intake orchestrator that scans before raw writes and routes infected
+    content to a separate quarantine interface.
+  - [ ] Integrate intake into the API and provide concrete raw/quarantine storage adapters.
+- [ ] Configure access-restricted encrypted ephemeral storage for upload staging.
 - [ ] Add limits for file size, decompression ratio, file count, and parser resources.
 - [ ] Quarantine corrupt, unsupported, malicious, and over-limit inputs with actionable errors.
 - [ ] Implement PostgreSQL read-only snapshot ingestion with scoped credentials, pagination, and
