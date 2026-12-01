@@ -64,3 +64,8 @@ Data plane: connector -> immutable raw -> extract -> profile -> map -> transform
 - Secret references are tenant-scoped.
 - Retrieval indexes are tenant-filtered and tenant-isolated.
 - Cross-tenant authorization tests are release blockers.
+- Source metadata queries always include the authenticated tenant; PostgreSQL row-level security
+  provides a second enforcement boundary using transaction-local tenant context.
+- The application database role must not be a superuser or have `BYPASSRLS`.
+- Connection credentials are referenced by secret identifiers and are never accepted as raw source
+  configuration fields or returned from source APIs.

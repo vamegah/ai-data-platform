@@ -13,6 +13,7 @@
 | OD-07 | Commercial pricing | Volume, storage, connectors, seats, AI usage, hybrid | Hybrid: managed usage plus supported tiers | Pending |
 | OD-08 | Performance and availability commitments | Proposed targets or stricter contracted targets | Validate proposed targets in benchmarks before contract commitments | Pending |
 | OD-09 | OIDC tenant claim mapping | Provider-specific claim or configured claim name | Configurable claim name, default `tenant_id`; verify with selected identity provider | Pending |
+| OD-10 | Secret reference identifier format | Provider-native ID, platform URI, opaque UUID | Proposed `secret://` namespace; finalize with the selected secret-store adapter | Pending |
 
 ## Approval record
 
@@ -37,3 +38,5 @@ Other open decisions remain pending or provisional. In particular, do not treat 
 performance, recovery, or cost targets as contractual commitments before validation and approval.
 The `tenant_id` claim default is an implementation assumption until OD-09 is verified with the
 selected identity provider.
+The `secret://` format is an implementation safeguard proposal until OD-10 is approved with the
+secret-store adapter.
