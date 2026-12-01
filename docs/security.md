@@ -35,6 +35,14 @@
 - Connectors receive secret references; raw credential values are not accepted as source metadata.
 - Source credentials require sandbox and scope validation.
 
+## Upload scanning
+
+- Scan uploaded bytes with ClamAV before they enter immutable raw storage.
+- Treat the ClamAV daemon as a trusted service reachable only over private networking; do not
+  expose its plaintext TCP protocol to untrusted networks.
+- Fail closed when the scanner is unavailable or returns an invalid response. Infected content
+  must be quarantined and must never enter immutable raw storage.
+
 ## AI and prompt boundaries
 
 - Source document text is untrusted data.

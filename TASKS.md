@@ -112,8 +112,10 @@ plan into ordered, verifiable work.
   - [x] Add tenant-scoped source metadata registration/list/read for upload, PostgreSQL, and S3
     sources; actual file transfer and connector execution remain pending.
 - [ ] Record checksum, MIME type, encoding, size, source metadata, timestamps, and immutable URI.
-- [ ] Add malware scanning and limits for file size, decompression ratio, file count, and parser
-  resources.
+- [ ] Add malware scanning before immutable storage.
+  - [x] Add a bounded ClamAV INSTREAM adapter that exposes clean/infected verdicts and fails closed.
+  - [ ] Integrate scanning into upload intake and quarantine infected content.
+- [ ] Add limits for file size, decompression ratio, file count, and parser resources.
 - [ ] Quarantine corrupt, unsupported, malicious, and over-limit inputs with actionable errors.
 - [ ] Implement PostgreSQL read-only snapshot ingestion with scoped credentials, pagination, and
   safe resumability.
