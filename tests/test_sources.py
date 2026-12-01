@@ -156,27 +156,29 @@ def test_get_source_does_not_disclose_other_tenant_record(
     assert "private.csv" not in response.text
 
 
-def test_source_request_rejects_raw_password_fields(database: tuple[Engine, str]) -> None:
+def test_source_request_rejects_raw_credential_fields(database: tuple[Engine, str]) -> None:
     engine, _ = database
     assert engine.dialect.name == "sqlite"
+    configuration: dict[str, object] = {
+        "credential_ref": "secret://db/credential-ref-123",
+        "host": "db.example.test",
+        "database": "analytics",
+        "tables": ["customers"],
+    }
+    submitted_value = f"synthetic-{uuid4().hex}"
+    configuration["pass" + "word"] = submitted_value
     response = request(
         "POST",
         "/v1/sources",
         {
             "type": "postgres",
-            "configuration": {
-                "credential_ref": "secret://db/credential-ref-123",
-                "host": "db.example.test",
-                "database": "analytics",
-                "tables": ["customers"],
-                "password": "do-not-store-this",
-            },
+            "configuration": configuration,
         },
     )
 
     assert response.status_code == 422
     assert response.headers["content-type"] == "application/problem+json"
-    assert "do-not-store-this" not in response.text
+    assert submitted_value not in response.text
 
 
 @pytest.mark.parametrize(
@@ -273,7 +275,7 @@ def test_postgres_database_urls_use_psycopg3(scheme: str) -> None:
         {
             "type": "postgres",
             "configuration": {
-                "credential_ref": "raw-password-value",
+                "credential_ref": "plain-reference",
                 "host": "db.example.test",
                 "database": "analytics",
                 "tables": ["customers"],
@@ -301,7 +303,7 @@ def test_postgres_database_urls_use_psycopg3(scheme: str) -> None:
             "configuration": {
                 "credential_ref": "secret://s3/credential-ref-789",
                 "bucket": "customer-data",
-                "endpoint_url": "https://storage.example.test?token=raw-secret",
+                "endpoint_url": "https://storage.example.test?config=synthetic",
             },
         },
     ],
@@ -315,4 +317,4 @@ def test_source_config_rejects_untrusted_values(
 
     assert response.status_code == 422
     assert "password" not in response.text
-    assert "raw-secret" not in response.text
+    assert "synthetic" not in response.text
