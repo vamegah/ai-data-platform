@@ -13,6 +13,7 @@ from universal_ai_data_transformer.api.security import (
     AuthenticatedPrincipal,
     require_scopes,
 )
+from universal_ai_data_transformer.api.sources import router as sources_router
 
 
 class LivenessResponse(BaseModel):
@@ -38,6 +39,7 @@ app = FastAPI(
     title="Universal AI Data Transformation API",
     version="0.1.0",
 )
+app.include_router(sources_router)
 
 
 @app.middleware("http")

@@ -5,12 +5,10 @@ info:
   description: |
     Tenant-scoped API contract for the MVP platform. Mutations require idempotency keys.
     All mutations are tenant-scoped and use RFC 9457 problem details for errors.
+    Tenant context is derived from the validated bearer token, not request headers.
     List endpoints support pagination, request IDs and rate-limit headers.
 servers:
-  - url: https://{tenant}.example.invalid/v1
-    variables:
-      tenant:
-        default: tenant
+  - url: https://api.example.invalid/v1
 security:
   - oauth2:
       - platform.read
@@ -27,13 +25,6 @@ components:
             platform.write: Mutate tenant resources
   headers:
     RequestId:
-      schema:
-        type: string
-  parameters:
-    tenantId:
-      name: X-Tenant-ID
-      in: header
-      required: true
       schema:
         type: string
   schemas:
@@ -68,10 +59,11 @@ components:
                 type: string
     Source:
       type: object
-      required: [id, type, configuration_version]
+      required: [id, type, configuration_version, status, created_at]
       properties:
         id:
           type: string
+          format: uuid
         type:
           type: string
           enum: [upload, postgres, s3]
@@ -79,6 +71,122 @@ components:
           type: string
         status:
           type: string
+          enum: [registered]
+        created_at:
+          type: string
+          format: date-time
+    UploadSourceCreate:
+      type: object
+      additionalProperties: false
+      required: [type, configuration]
+      properties:
+        type:
+          const: upload
+        configuration:
+          type: object
+          additionalProperties: false
+          required: [filename]
+          properties:
+            filename:
+              type: string
+              minLength: 1
+              maxLength: 255
+              pattern: '^[^/\\\x00-\x1f]+$'
+    PostgreSQLSourceCreate:
+      type: object
+      additionalProperties: false
+      required: [type, configuration]
+      properties:
+        type:
+          const: postgres
+        configuration:
+          type: object
+          additionalProperties: false
+          required: [credential_ref, host, database, tables]
+          properties:
+            credential_ref:
+              type: string
+              description: Opaque secret-store reference; never a raw credential.
+              pattern: '^secret://[A-Za-z0-9][A-Za-z0-9._/-]{0,247}$'
+              minLength: 10
+              maxLength: 255
+              writeOnly: true
+            host:
+              type: string
+              minLength: 1
+              maxLength: 253
+              pattern: '^[A-Za-z0-9._:-]+$'
+            port:
+              type: integer
+              minimum: 1
+              maximum: 65535
+              default: 5432
+            database:
+              type: string
+              minLength: 1
+              maxLength: 63
+              pattern: '^[A-Za-z_][A-Za-z0-9_$]{0,62}$'
+            schema:
+              type: [string, 'null']
+              maxLength: 63
+              pattern: '^[A-Za-z_][A-Za-z0-9_$]{0,62}$'
+            tables:
+              type: array
+              minItems: 1
+              maxItems: 100
+              items:
+                type: string
+                pattern: '^[A-Za-z_][A-Za-z0-9_$]{0,62}$'
+    S3SourceCreate:
+      type: object
+      additionalProperties: false
+      required: [type, configuration]
+      properties:
+        type:
+          const: s3
+        configuration:
+          type: object
+          additionalProperties: false
+          required: [credential_ref, bucket]
+          properties:
+            credential_ref:
+              type: string
+              description: Opaque secret-store reference; never a raw credential.
+              pattern: '^secret://[A-Za-z0-9][A-Za-z0-9._/-]{0,247}$'
+              minLength: 10
+              maxLength: 255
+              writeOnly: true
+            bucket:
+              type: string
+              minLength: 3
+              maxLength: 63
+              pattern: '^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$'
+            prefix:
+              type: string
+              default: ''
+              maxLength: 1024
+              pattern: '^[^\x00-\x1f]*$'
+            endpoint_url:
+              type: [string, 'null']
+              maxLength: 2048
+              description: HTTP(S) endpoint without user info, query parameters, or fragment.
+    SourceCreate:
+      oneOf:
+        - $ref: '#/components/schemas/UploadSourceCreate'
+        - $ref: '#/components/schemas/PostgreSQLSourceCreate'
+        - $ref: '#/components/schemas/S3SourceCreate'
+      discriminator:
+        propertyName: type
+    SourceList:
+      type: object
+      required: [items, next_offset]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Source'
+        next_offset:
+          type: [integer, 'null']
     Ingestion:
       type: object
       required: [id, source_id, status]
@@ -101,29 +209,89 @@ components:
 paths:
   /sources:
     post:
-      summary: Register a source or uploaded file
+      summary: Register source metadata; does not upload source bytes
       security:
         - oauth2: [platform.write]
-      parameters:
-        - $ref: '#/components/parameters/tenantId'
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              type: object
-              required: [type, configuration]
-              properties:
-                type:
-                  type: string
-                  enum: [upload, postgres, s3]
-                configuration:
-                  type: object
+              $ref: '#/components/schemas/SourceCreate'
       responses:
-        '202':
-          description: Source accepted
-        '400':
+        '201':
+          description: Source metadata registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '422':
           description: Invalid source configuration
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Required scope is missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Metadata database is not configured
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+    get:
+      summary: List sources in the authenticated tenant
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 1000000
+            default: 0
+      responses:
+        '200':
+          description: Tenant-scoped source page
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceList'
+  /sources/{source_id}:
+    get:
+      summary: Read a source in the authenticated tenant
+      parameters:
+        - name: source_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Source metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '404':
+          description: Source not found in the authenticated tenant
           content:
             application/problem+json:
               schema:
@@ -174,7 +342,6 @@ paths:
     post:
       summary: Start ingestion
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: Idempotency-Key
           in: header
           required: true
@@ -193,7 +360,6 @@ paths:
     get:
       summary: Read ingestion progress
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -210,7 +376,6 @@ paths:
     post:
       summary: Run profiling
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -225,7 +390,6 @@ paths:
     post:
       summary: Create a versioned pipeline DAG
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: Idempotency-Key
           in: header
           required: true
@@ -240,7 +404,6 @@ paths:
     post:
       summary: Run or dry-run a pipeline
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -260,7 +423,6 @@ paths:
     get:
       summary: Read quality and review issues
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -273,7 +435,6 @@ paths:
     post:
       summary: Approve or reject with rationale
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -293,7 +454,6 @@ paths:
     post:
       summary: Gate and publish an artifact version
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -313,7 +473,6 @@ paths:
     get:
       summary: Read lineage, schema, hashes and ACL
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: id
           in: path
           required: true
@@ -326,7 +485,6 @@ paths:
     get:
       summary: Read authorized audit events
       parameters:
-        - $ref: '#/components/parameters/tenantId'
         - name: after
           in: query
           schema:

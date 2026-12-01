@@ -87,6 +87,9 @@ plan into ordered, verifiable work.
   and quotas.
 - [ ] Create the metadata model for tenants, workspaces, sources, ingestion runs, source objects,
   datasets, versions, pipelines, runs, policies, artifacts, and audit events.
+  - [x] Add a tenant-scoped source catalog model and initial schema migration with PostgreSQL
+    row-level security.
+  - [ ] Add PostgreSQL integration coverage for RLS and expand the remaining metadata entities.
 - [ ] Provision PostgreSQL metadata persistence and S3-compatible object storage.
 - [ ] Define tenant-isolated storage prefixes and immutable raw-object retention behavior.
 - [ ] Implement an append-only, tamper-evident audit event design for privileged and data access
@@ -102,6 +105,8 @@ plan into ordered, verifiable work.
 
 - [ ] Define and version the connector SDK contract for file, JDBC, REST, and object-store adapters.
 - [ ] Implement manual upload and source registration for CSV, XLSX, JSON, PDF, and DOCX.
+  - [x] Add tenant-scoped source metadata registration/list/read for upload, PostgreSQL, and S3
+    sources; actual file transfer and connector execution remain pending.
 - [ ] Record checksum, MIME type, encoding, size, source metadata, timestamps, and immutable URI.
 - [ ] Add malware scanning and limits for file size, decompression ratio, file count, and parser
   resources.

@@ -22,12 +22,17 @@
 - Customer-managed key support for enterprise deployments
 - Tenant-isolated storage prefixes
 - KMS and secret-store interfaces
+- PostgreSQL row-level security with transaction-local tenant context for tenant-owned metadata
+- Application database role is not a superuser and does not have `BYPASSRLS`
 
 ## Secret handling
 
 - Credentials are never logged or returned in API responses.
 - Secret values are referenced through secret identifiers.
+- Source registration accepts secret references only in the proposed `secret://` format; the
+  reference must be resolved through the approved secret-store adapter before connector use.
 - Secrets rotate and revoke through the platform workflow.
+- Connectors receive secret references; raw credential values are not accepted as source metadata.
 - Source credentials require sandbox and scope validation.
 
 ## AI and prompt boundaries
