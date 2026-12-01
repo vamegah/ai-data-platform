@@ -24,7 +24,7 @@ GOV-002,P0,MVP/R1,"Negative authorization matrix passes",Security Lead,docs/secu
 GOV-003,P0,MVP,"Every artifact traces to exact source and run",Governance Lead,docs/domain-model.md,TC-GOV-003,Proposed
 GOV-004,P1,R1,"Deletion and hold workflows are audited",Privacy Lead,docs/operations.md,TC-GOV-004,Proposed
 GOV-005,P0,MVP,"Tampering detectable and privileged actions recorded",Security Lead,docs/security.md,TC-GOV-005,Proposed
-GOV-006,P0,MVP,"Cross-tenant penetration suite passes",Security Lead,docs/security.md,TC-GOV-006,Proposed
+GOV-006,P0,MVP,"Cross-tenant penetration suite passes",Security Lead,docs/security.md,TC-GOV-006,In progress
 PUB-001,P0,MVP,"Schema contract and content hash accompany output",Publishing Lead,docs/data/publish-manifest.schema.json,TC-PUB-001,Proposed
 PUB-002,P0,MVP,"Retrieved chunk links to source and ACL",RAG Lead,docs/architecture.md,TC-PUB-002,Proposed
 PUB-003,P1,R1,"Re-index supports model upgrades without source re-ingest",RAG Lead,docs/architecture.md,TC-PUB-003,Proposed

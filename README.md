@@ -21,6 +21,7 @@ infrastructure code should be added until the open decisions in
 - [Product brief](docs/01-product-brief.md)
 - [MVP scope](docs/02-mvp-scope.md)
 - [Logical architecture](docs/architecture.md)
+- [Architecture decision records](docs/adr/)
 - [Domain model](docs/domain-model.md)
 - [API specification](docs/api/openapi.yaml)
 - [Publish manifest schema](docs/data/publish-manifest.schema.json)
@@ -84,3 +85,8 @@ Protected API routes require OIDC access-token validation. Configure `OIDC_ISSUE
 `OIDC_AUDIENCE`, and `OIDC_JWKS_URL`; `OIDC_TENANT_CLAIM` defaults to `tenant_id`. Until these
 settings are present, protected routes fail closed with `503 Service Unavailable`. The initial
 authenticated identity route is `GET /v1/me`.
+
+Source metadata endpoints also require `DATABASE_URL` and an applied schema migration. Use
+`uv run alembic upgrade head` to apply migrations. The current source catalog persists connection
+metadata only; it does not yet execute connectors or upload source bytes. Standard `postgres://`
+and `postgresql://` URLs use the bundled psycopg 3 driver.

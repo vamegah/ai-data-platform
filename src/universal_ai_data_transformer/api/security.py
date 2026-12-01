@@ -8,7 +8,7 @@ import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from jwt import PyJWKClient, PyJWKClientConnectionError, PyJWKClientError
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 @dataclass(frozen=True)
@@ -28,8 +28,8 @@ class OIDCSettings:
         )
 
 class AuthenticatedPrincipal(BaseModel):
-    subject: str
-    tenant_id: str
+    subject: str = Field(min_length=1, max_length=255)
+    tenant_id: str = Field(min_length=1, max_length=128)
     scopes: tuple[str, ...] = ()
 
 
@@ -120,8 +120,10 @@ def get_current_principal(
     if (
         not isinstance(subject, str)
         or not subject.strip()
+        or len(subject) > 255
         or not isinstance(tenant_id, str)
         or not tenant_id.strip()
+        or len(tenant_id) > 128
         or not isinstance(scope_claim, str)
     ):
         raise HTTPException(
