@@ -89,7 +89,10 @@ plan into ordered, verifiable work.
   datasets, versions, pipelines, runs, policies, artifacts, and audit events.
   - [x] Add a tenant-scoped source catalog model and initial schema migration with PostgreSQL
     row-level security.
-  - [ ] Add PostgreSQL integration coverage for RLS and expand the remaining metadata entities.
+  - [x] Add opt-in PostgreSQL RLS integration coverage for tenant-isolated reads and writes; run
+    with a non-superuser `TEST_POSTGRES_URL`.
+  - [ ] Expand the remaining metadata entities and run RLS integration coverage against provisioned
+    PostgreSQL.
 - [ ] Provision PostgreSQL metadata persistence and S3-compatible object storage.
 - [ ] Define tenant-isolated storage prefixes and immutable raw-object retention behavior.
 - [ ] Implement an append-only, tamper-evident audit event design for privileged and data access

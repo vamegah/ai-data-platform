@@ -14,6 +14,14 @@
 | Chaos | Worker crash, storage outage, network interruption and replay |
 | UAT | Five complete source-to-published lineage scenarios |
 
+## PostgreSQL row-level security tests
+
+The source-catalog RLS integration test is opt-in. Set `TEST_POSTGRES_URL` to a disposable
+PostgreSQL database, then run `uv run pytest tests/test_postgres_rls.py`. The test creates a
+temporary schema inside a transaction and rolls back its changes. The configured database role
+must not be a superuser or have `BYPASSRLS`; otherwise the test fails because that role would bypass
+the policy being tested.
+
 ## AI evaluation
 
 - Extraction precision, recall and F1 by document class
