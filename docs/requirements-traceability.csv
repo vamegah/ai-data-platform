@@ -1,0 +1,38 @@
+requirement_id,priority,release,acceptance,owner,design_reference,test_id,status
+ING-001,P0,MVP foundation,"New connector passes contract suite without core engine changes",Connector Lead,docs/architecture.md,TC-ING-001,Proposed
+ING-002,P0,MVP,"Valid fixtures parse; corrupt and unsupported fixtures quarantine",Ingestion Lead,docs/domain-model.md,TC-ING-002,Proposed
+ING-003,P0,MVP,"No source write access required; interrupted run resumes safely",Ingestion Lead,docs/architecture.md,TC-ING-003,Proposed
+ING-004,P1,R1/R2,"Replay does not duplicate committed records",Ingestion Lead,docs/architecture.md,TC-ING-004,Proposed
+ING-005,P0,MVP,"Malicious and zip-bomb fixtures rejected",Security Lead,docs/security.md,TC-ING-005,Proposed
+PAR-001,P0,MVP,"Round-trip lineage reaches source row/page/field",Data Platform Lead,docs/domain-model.md,TC-PAR-001,Proposed
+PAR-002,P0,MVP,"Golden corpus reports precision/recall and review cases",Document Lead,docs/testing-and-release.md,TC-PAR-002,Proposed
+PAR-003,P0,MVP,"Inferences include confidence and allow overrides",Data Platform Lead,docs/domain-model.md,TC-PAR-003,Proposed
+PAR-004,P1,R1,"Low-confidence cases route to review and capture model/version",AI Lead,docs/architecture.md,TC-PAR-004,Proposed
+PAR-005,P1,R1,"No silent text loss; unsupported language warnings",Document Lead,docs/domain-model.md,TC-PAR-005,Proposed
+TRN-001,P0,MVP,"Deterministic replay produces matching output hashes",Workflow Lead,docs/architecture.md,TC-TRN-001,Proposed
+TRN-002,P0,MVP,"Operators are unit-tested with before/after diffs",Transformation Lead,docs/testing-and-release.md,TC-TRN-002,Proposed
+TRN-003,P0,MVP,"False merges require approval and evidence is visible",Data Stewardship Lead,docs/domain-model.md,TC-TRN-003,Proposed
+TRN-004,P1,R1,"Mapping review stores actor, rationale and version",Data Stewardship Lead,docs/domain-model.md,TC-TRN-004,Proposed
+TRN-005,P0,MVP,"Replay and lineage audits succeed with pinned dependencies",Platform Lead,docs/domain-model.md,TC-TRN-005,Proposed
+QLT-001,P0,MVP,"Metrics match independent reference computations",Data Quality Lead,docs/testing-and-release.md,TC-QLT-001,Proposed
+QLT-002,P0,MVP,"Rules are versioned and executable in CI",Data Quality Lead,docs/architecture.md,TC-QLT-002,Proposed
+QLT-003,P0,MVP,"Failing dataset cannot publish without authorized waiver",Policy Lead,docs/security.md,TC-QLT-003,Proposed
+QLT-004,P1,R1,"Scores expose denominator, method and evidence",Data Quality Lead,docs/domain-model.md,TC-QLT-004,Proposed
+QLT-005,P1,R1,"Seeded regressions generate actionable alerts",Operations Lead,docs/operations.md,TC-QLT-005,Proposed
+GOV-001,P0,MVP,"Sensitive fixtures block unauthorized export",Security Lead,docs/security.md,TC-GOV-001,Proposed
+GOV-002,P0,MVP/R1,"Negative authorization matrix passes",Security Lead,docs/security.md,TC-GOV-002,Proposed
+GOV-003,P0,MVP,"Every artifact traces to exact source and run",Governance Lead,docs/domain-model.md,TC-GOV-003,Proposed
+GOV-004,P1,R1,"Deletion and hold workflows are audited",Privacy Lead,docs/operations.md,TC-GOV-004,Proposed
+GOV-005,P0,MVP,"Tampering detectable and privileged actions recorded",Security Lead,docs/security.md,TC-GOV-005,Proposed
+GOV-006,P0,MVP,"Cross-tenant penetration suite passes",Security Lead,docs/security.md,TC-GOV-006,Proposed
+PUB-001,P0,MVP,"Schema contract and content hash accompany output",Publishing Lead,docs/data/publish-manifest.schema.json,TC-PUB-001,Proposed
+PUB-002,P0,MVP,"Retrieved chunk links to source and ACL",RAG Lead,docs/architecture.md,TC-PUB-002,Proposed
+PUB-003,P1,R1,"Re-index supports model upgrades without source re-ingest",RAG Lead,docs/architecture.md,TC-PUB-003,Proposed
+PUB-004,P2,R2,"Graph edges retain evidence and are reviewable",Knowledge Lead,docs/domain-model.md,TC-PUB-004,Proposed
+PUB-005,P0,MVP,"Missing mandatory manifest fields fail publication",Publishing Lead,docs/data/publish-manifest.schema.json,TC-PUB-005,Proposed
+OPS-001,P0,MVP,"Fault injection confirms no duplicate published version",Operations Lead,docs/operations.md,TC-OPS-001,Proposed
+OPS-002,P0,MVP,"Operator diagnoses failed stage from UI/API",Operations Lead,docs/operations.md,TC-OPS-002,Proposed
+OPS-003,P0,MVP,"Quota tests protect neighboring tenants",Operations Lead,docs/operations.md,TC-OPS-003,Proposed
+OPS-004,P1,R1,"Restore drill meets approved RPO/RTO",Operations Lead,docs/operations.md,TC-OPS-004,Proposed
+OPS-005,P0,MVP,"Clean environment deploys from documented pipeline",DevOps Lead,docs/delivery-plan.md,TC-OPS-005,Proposed
+OPS-006,P1,R1,"Metering reconciles against sampled jobs",Finance Platform Lead,docs/operations.md,TC-OPS-006,Proposed

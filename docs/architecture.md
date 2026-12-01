@@ -1,0 +1,66 @@
+# Logical architecture
+
+## System decomposition
+
+```text
+UI / API
+  |
+  v
+Control plane: identity, catalog, policy, orchestration, approvals, audit
+  |
+  v
+Data plane: connector -> immutable raw -> extract -> profile -> map -> transform
+           -> validate -> publish -> API/export
+```
+
+## Architecture layers
+
+| Layer | Responsibility | MVP baseline |
+|---|---|---|
+| UI/API | Workspaces, review and operations | React/TypeScript, FastAPI |
+| Workflow | Durable execution and retries | Temporal or Prefect |
+| Compute | Local and distributed transformations | Polars, DuckDB |
+| Extraction | Parsing and OCR | Python libraries, Docling, replaceable OCR adapter |
+| AI | Classification, extraction and mapping proposals | Provider-agnostic LLM gateway |
+| Metadata | Catalog, lineage, versions and approvals | PostgreSQL |
+| Raw/published storage | Immutable and derived objects | S3-compatible object store |
+| Retrieval | Chunks and embeddings | PostgreSQL/pgvector |
+| Security | Identity and secrets | OIDC, KMS, Vault-compatible interface |
+| Telemetry | Traces, metrics and logs | OpenTelemetry |
+
+## Core flows
+
+### Ingestion
+
+1. Register or upload a source.
+2. Validate authorization and file/resource limits.
+3. Scan and quarantine unsafe objects.
+4. Copy source bytes to immutable storage.
+5. Record checksum, MIME, encoding, size and source metadata.
+6. Launch parsing and profiling stages.
+
+### Transformation
+
+1. Materialize a canonical intermediate representation.
+2. Execute a pinned pipeline DAG.
+3. Record stage inputs, configuration, evidence and outputs.
+4. Run deterministic quality and policy checks.
+5. Route uncertain AI results to review.
+6. Produce a candidate artifact with an integrity manifest.
+
+### Publishing
+
+1. Verify quality gate, policy gate, schema contract and lineage completeness.
+2. Write artifact objects and ACL metadata.
+3. Atomically commit a dataset or index version.
+4. Emit audit and publication events.
+5. Reconcile idempotency and prevent duplicate versions.
+
+## Tenant boundaries
+
+- Storage prefixes include immutable tenant identity.
+- Metadata tables or schemas isolate tenant records.
+- Compute jobs carry tenant context and quotas.
+- Secret references are tenant-scoped.
+- Retrieval indexes are tenant-filtered and tenant-isolated.
+- Cross-tenant authorization tests are release blockers.

@@ -1,0 +1,12 @@
+area,requirement_id,priority,proposed_target,measurement,status
+Availability,NFR-001,P0,99.9% monthly paid tier,SLO monitoring,Proposed
+API latency,NFR-002,P0,p95 <500 ms for metadata reads under reference load,Load test,Proposed
+Job durability,NFR-003,P0,At-least-once processing and exactly-once publish semantics,Fault test,Proposed
+Data integrity,NFR-004,P0,Checksums for raw and published objects; no silent loss,Checksum and row-count checks,Proposed
+Recovery,NFR-005,P1,RPO <=1 hour and RTO <=4 hours,Restore drill,Proposed
+Scalability,NFR-006,P0,10 concurrent 1 GB structured jobs per reference cluster,Benchmark,Proposed
+Security,NFR-007,P0,Zero unresolved critical/high exploitable findings at GA,Independent security testing,Proposed
+Accessibility,NFR-008,P1,WCAG 2.2 AA for key workflows,Accessibility audit,Proposed
+Observability,NFR-009,P0,100% of jobs have correlation and stage trace data,Trace completeness check,Proposed
+Compatibility,NFR-010,P0,Versioned APIs and >=12-month deprecation window,Contract and lifecycle review,Proposed
+Cost controls,NFR-011,P0,Tenant budgets quotas and per-run estimates,Metering and quota tests,Proposed

@@ -1,0 +1,71 @@
+# Security, privacy and compliance
+
+## Identity
+
+- OIDC/OAuth2 for API access
+- Enterprise SSO/SAML
+- MFA enforced by the identity provider
+- Scoped service identities and short-lived credentials
+- RBAC in MVP foundation and ABAC in R1
+
+## Transport and storage
+
+- TLS 1.2 or newer, with TLS 1.3 preferred
+- Encryption at rest using managed keys
+- Customer-managed key support for enterprise deployments
+- Tenant-isolated storage prefixes
+- KMS and secret-store interfaces
+
+## Secret handling
+
+- Credentials are never logged or returned in API responses.
+- Secret values are referenced through secret identifiers.
+- Secrets rotate and revoke through the platform workflow.
+- Source credentials require sandbox and scope validation.
+
+## AI and prompt boundaries
+
+- Source document text is untrusted data.
+- Document content cannot grant tools or alter policy decisions.
+- Third-party AI processing requires tenant approval and applicable terms.
+- Model responses are proposals until validated and reviewed.
+- Missing facts are not inferred as known facts.
+
+## Policy enforcement
+
+- Deny by default
+- Server-side quality and policy gates
+- Cross-tenant access denied at every service boundary
+- Row and column access controls where required
+- Waivers include approver, rationale and expiry
+
+## Supply chain
+
+- SBOM for applications and containers
+- Signed artifacts
+- Dependency and container scanning
+- Secret and SAST/DAST scanning
+- Least-privilege CI/CD
+- Independent penetration testing before GA
+
+## Privacy
+
+- Support configurable data residency and approved processing regions.
+- Support consent and legal-basis metadata where required by the deployment.
+- Support data subject request workflows and retention-policy enforcement.
+- Propagate deletion and legal hold decisions to derived artifacts and backups.
+- Review the data processing inventory, privacy notices and subprocessor obligations.
+- Retain and surface deletion, legal hold and residency decisions in audit records.
+
+## Compliance
+
+- Design controls to support SOC 2 and applicable GDPR/HIPAA obligations.
+- Do not claim certification or compliance without independent audit and legal review.
+
+## Security release gates
+
+- No unresolved critical or high exploitable findings at GA
+- Tenant-isolation suite passes
+- Authorization negative matrix passes
+- Malicious-file, prompt-injection and SSRF fixtures pass
+- Audit events cover all privileged actions
