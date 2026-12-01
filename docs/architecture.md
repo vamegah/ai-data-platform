@@ -30,6 +30,18 @@ Data plane: connector -> immutable raw -> extract -> profile -> map -> transform
 
 ## Core flows
 
+### Connector boundary
+
+- Connector SDK v1.0 requires adapters to declare a source type and lazily yield source-object
+  metadata plus a context-managed binary stream factory.
+- Each stream factory call opens a fresh stream positioned at byte zero, so consumers can retry
+  reads without connector-specific logic.
+- Connectors expose read-only enumeration and streams; they do not write to source systems.
+- Object keys, filenames, media types, and declared sizes are untrusted metadata. The ingestion
+  service must verify streamed size and calculate its own checksum before immutable storage.
+- Connector configuration remains typed per adapter and may contain secret references, never
+  resolved credentials.
+
 ### Ingestion
 
 1. Register or upload a source.
