@@ -1,5 +1,5 @@
 requirement_id,priority,release,acceptance,owner,design_reference,test_id,status
-ING-001,P0,MVP foundation,"New connector passes contract suite without core engine changes",Connector Lead,docs/architecture.md,TC-ING-001,Proposed
+ING-001,P0,MVP foundation,"New connector passes contract suite without core engine changes",Connector Lead,docs/architecture.md,TC-ING-001,In progress
 ING-002,P0,MVP,"Valid fixtures parse; corrupt and unsupported fixtures quarantine",Ingestion Lead,docs/domain-model.md,TC-ING-002,Proposed
 ING-003,P0,MVP,"No source write access required; interrupted run resumes safely",Ingestion Lead,docs/architecture.md,TC-ING-003,Proposed
 ING-004,P1,R1/R2,"Replay does not duplicate committed records",Ingestion Lead,docs/architecture.md,TC-ING-004,Proposed

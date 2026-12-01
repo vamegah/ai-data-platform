@@ -106,7 +106,8 @@ plan into ordered, verifiable work.
 
 ### Source ingestion
 
-- [ ] Define and version the connector SDK contract for file, JDBC, REST, and object-store adapters.
+- [x] Define and version the read-only streaming connector SDK contract; adapter implementations
+  for file, JDBC, REST, and object-store sources remain pending.
 - [ ] Implement manual upload and source registration for CSV, XLSX, JSON, PDF, and DOCX.
   - [x] Add tenant-scoped source metadata registration/list/read for upload, PostgreSQL, and S3
     sources; actual file transfer and connector execution remain pending.
