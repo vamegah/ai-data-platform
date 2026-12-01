@@ -79,3 +79,8 @@ uv run uvicorn universal_ai_data_transformer.api.app:app --reload
 
 The API is available at `http://127.0.0.1:8000/health/live`; interactive API documentation is
 available at `/docs` during local development.
+
+Protected API routes require OIDC access-token validation. Configure `OIDC_ISSUER`,
+`OIDC_AUDIENCE`, and `OIDC_JWKS_URL`; `OIDC_TENANT_CLAIM` defaults to `tenant_id`. Until these
+settings are present, protected routes fail closed with `503 Service Unavailable`. The initial
+authenticated identity route is `GET /v1/me`.

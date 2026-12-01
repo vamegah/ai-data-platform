@@ -52,6 +52,20 @@ components:
           type: string
         instance:
           type: string
+        request_id:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            required: [location, code]
+            properties:
+              location:
+                type: array
+                items:
+                  type: string
+              code:
+                type: string
     Source:
       type: object
       required: [id, type, configuration_version]
@@ -110,6 +124,48 @@ paths:
           description: Source accepted
         '400':
           description: Invalid source configuration
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /me:
+    get:
+      summary: Read the authenticated subject and tenant context
+      security:
+        - oauth2: [platform.read]
+      responses:
+        '200':
+          description: Authenticated identity
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [subject, tenant_id]
+                properties:
+                  subject:
+                    type: string
+                  tenant_id:
+                    type: string
+        '401':
+          description: Missing or invalid access token
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Required scope is missing
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: OIDC authentication is not configured or signing keys are unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Request validation failed
           content:
             application/problem+json:
               schema:
